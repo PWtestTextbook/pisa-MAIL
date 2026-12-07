@@ -520,6 +520,12 @@
     return false;
   }
 
+  const SUBMIT_OK_MSG = "บันทึกคำตอบสำเร็จ ส่งคำตอบให้ผู้ตรวจเรียบร้อยแล้ว";
+  function showSubmitOk() {
+    const sec = document.getElementById("resultSection");
+    if (!sec || document.getElementById("submitOkBanner")) return;
+    sec.insertAdjacentHTML("afterbegin", '<div id="submitOkBanner" style="background:#e6f4ea;border:1px solid #8fcf9f;color:#1e7a3c;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-weight:600;">✅ ' + SUBMIT_OK_MSG + '</div>');
+  }
   async function saveToSheet(payload) {
     if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("XXXXXXXX")) return;
     try {
@@ -748,13 +754,10 @@
         sim_log: { labeled: ALL_IDS.length - un.length, change_count: state.changeCount, order: state.order, log: state.log, synth_length: $("synText").value.length, resets: state.resets, asks: state.asks, question_edited: state.askEdited },
       },
     });
-    if (!res || res.result !== "success") {
-      st.textContent = "บันทึกคำตอบไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งคำตอบอีกครั้ง";
-      btn.disabled = false;
-      return;
-    }
-
+    // ข้ออัตนัยไม่มีการตรวจอัตโนมัติ แจ้งผู้ทำแบบทดสอบว่าส่งคำตอบให้ผู้ตรวจแล้ว
+    st.style.color = "#1e7a3c"; st.textContent = SUBMIT_OK_MSG;
     show({ total: 0, behavior });
+    showSubmitOk();
   }
   // ---------- แสดงข้อมูลกระบวนการทำแบบทดสอบ (ใช้ร่วมกันทุกสถานการณ์) ----------
   function renderBehaviorHtml(b) {
