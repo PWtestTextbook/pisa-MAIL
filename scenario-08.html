@@ -40,12 +40,12 @@
   .chart-card__brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; margin-bottom: 10px; }
   .chart-card__title { font-size: 15px; font-weight: 700; margin-bottom: 14px; line-height: 1.4; }
   .chart-card__game { text-align: center; font-size: 11.5px; color: #ccc; margin-bottom: 8px; }
-  .chart-axis { display: flex; align-items: flex-end; gap: 10px; height: 130px; border-left: 2px solid #888; position: relative; padding-left: 8px; }
-  .chart-axis__label { position: absolute; left: -2px; top: -8px; font-size: 10px; color: #aaa; }
-  .chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .chart-axis { display: flex; align-items: flex-end; gap: 10px; height: 130px; border-left: 2px solid #888; border-bottom: 2px solid #888; position: relative; padding-left: 8px; margin: 0 0 22px 40px; }
+  .chart-axis__label { position: absolute; right: 100%; bottom: 0; margin-right: 5px; transform: translateY(50%); font-size: 10px; line-height: 1; color: #aaa; white-space: nowrap; }
+  .chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
   .chart-bar-group__value { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; }
   .chart-bar-group__bar { width: 70%; border-radius: 3px 3px 0 0; }
-  .chart-bar-group__month { font-size: 9.5px; color: #ccc; margin-top: 5px; }
+  .chart-bar-group__month { position: absolute; top: 100%; left: 0; right: 0; text-align: center; font-size: 9.5px; color: #ccc; margin-top: 6px; }
   .chart-card__footnote { font-size: 9px; color: #888; text-align: right; margin-top: 10px; }
   .chart-card__banner { display: flex; justify-content: space-between; align-items: center; background: #0a0a0a; margin: 2px 12px 0; padding: 10px 14px; border-radius: 0 0 10px 10px; color: #fff; font-size: 11px; }
   .chart-card__banner b { color: #baff4a; font-size: 13px; }
