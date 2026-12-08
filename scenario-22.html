@@ -210,6 +210,7 @@
   .persp { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
   .persp button { font-family: inherit; font-size: 13px; padding: 8px 14px; border-radius: 999px; border: 1px solid #9aa9a0; background: #fff; cursor: pointer; }
   .persp button.on { background: var(--th-deep); color: #fff; border-color: var(--th-deep); }
+  .cell-note { display: block; font-size: 11px; font-weight: 400; color: #5c655f; margin-top: 2px; }
   .narr { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #fff8e6; border: 1px solid #f0d58a; font-size: 13.5px; line-height: 1.8; }
   .snaprec { font-size: 12.5px; background: #f0f4f2; border-radius: 8px; padding: 8px 10px; margin-top: 8px; line-height: 1.7; }
   .snaprec.warn { background: #fdeeee; color: var(--danger); }
@@ -326,9 +327,6 @@
       <div id="traceBody"></div>
       <p class="note-small">ข้อมูลนี้ใช้เป็นหลักฐานประกอบเท่านั้น</p>
     </div>
-    <details class="rubric"><summary>ดูเกณฑ์การให้คะแนน (สำหรับผู้ตรวจ)</summary>
-      <p>ไม่มีการจัดสรรชิปแบบใดที่ถูกที่สุด ผู้ตรวจพิจารณาว่านักเรียนจัดสรรชิปครบ 12 ชิป ระบุอย่างจงใจว่ายอมให้คุณสมบัติใดลดลงอย่างน้อย 2 อย่าง ชี้กลุ่มคนที่ได้รับผลอย่างเจาะจงและเป็นรูปธรรม และเชื่อมโยงคำอธิบายกับตัวเลขชิปที่จัดสรรจริง การจัดสรรที่ “เท่ากันทุกช่อง” หรือ “ดีที่สุดแล้ว” โดยไม่กล่าวถึงสิ่งที่เสียไปไม่ได้คะแนน</p>
-    </details>
   </section>
 
   <div class="content-wide">
@@ -599,23 +597,87 @@
     { id: "trn-high", test: (v) => v.trn >= 4, text: "ระบบไฮไลต์ข้อความที่ซ้ำและบอกว่าเทียบกับงานใด ปอเห็นว่าส่วนที่ซ้ำคือกรอบความคิดที่เรียนจากครูพิเศษคนเดียวกัน จึงอธิบายให้ครูเข้าใจได้ชัด ส่วนมานะที่คัดลอกจริงไม่สามารถปฏิเสธเมื่อเห็นย่อหน้าที่ซ้ำกันทุกคำ" },
     { id: "balanced", test: () => true, text: "การจัดสรรแบบกระจายทำให้ระบบจับการลอกชัดเจนได้บางกรณีเท่านั้น งานของปอกับฟ้าบางครั้งถูกแจ้งแต่ได้ชี้แจงบ้าง ส่วนงานของกอไก่กับขอไข่ที่ใช้แชตบอตเดียวกันอาจหลุดรอดไปบางครั้ง ไม่มีด้านใดได้ทรัพยากรพอจะทำได้ดีที่สุด" },
   ];
-  function narrativeHTML() { return pickRule(st.alloc).text; }
+  // ข้อความสรุปเหนือตาราง: คำนวณใหม่จากผลของการจัดสรรปัจจุบันทุกครั้ง (ใช้ข้อมูลชุดเดียวกับตาราง จึงไม่ขัดกัน)
+  function narrativeHTML() {
+    const v = st.alloc;
+    const o = computeOutcomes(v);
+    const names = (list) => list.map((r) => r.name.replace(/^งานของ/, "")).join(", ");
+    const by = (kind) => o.rows.filter((r) => r.kind === kind);
+    const flagged = o.rows.filter((r) => r.flagged);
+    const copies = o.rows.filter((r) => r.copy);
+    const caught = by("caught"), missed = by("missed"), explained = by("explained"), punished = by("punished");
+    const out = [];
+
+    out.push(`<b>สรุปผลภายใต้การจัดสรรปัจจุบัน</b> — ความแม่นยำ ${v.acc} ชิป ทำให้เกณฑ์แจ้งเตือนอยู่ที่ความคล้ายตั้งแต่ <b>${o.threshold}%</b> ระบบแจ้งเตือนครู <b>${flagged.length} จาก ${o.rows.length}</b> งาน`);
+
+    if (caught.length === copies.length) out.push(`จับงานที่ลอกจริงได้ครบทั้ง ${copies.length} คู่ (${names(caught)})`);
+    else if (caught.length) out.push(`จับงานที่ลอกจริงได้ ${caught.length} จาก ${copies.length} คู่ (${names(caught)}) แต่งานของ ${names(missed)} <span class="low">หลุดรอด</span>`);
+    else out.push(`<span class="low">ไม่มีงานที่ลอกจริงถูกจับได้เลย</span> งานของ ${names(missed)} หลุดรอดทั้งหมด`);
+
+    if (punished.length) out.push(`<span class="low">${names(punished)} ไม่ได้ลอกแต่ถูกแจ้งเตือนและถูกหักคะแนนโดยไม่มีโอกาสชี้แจง</span> เพราะความเป็นธรรมได้ ${v.fair} ชิปและการดูแลโดยมนุษย์ได้ ${v.hum} ชิป`);
+    else if (explained.length) out.push(`${names(explained)} ไม่ได้ลอกแต่ถูกแจ้งเตือน <span class="good">ได้ชี้แจงก่อนตัดสิน</span>${v.hum >= 3 ? " เพราะครูอ่านงานจริงซ้ำก่อน" : " ตามขั้นตอนเปิดโอกาสให้ชี้แจง"}`);
+    else out.push(`ไม่มีนักเรียนที่ไม่ได้ลอกถูกแจ้งเตือนผิด`);
+
+    const side = [];
+    if (flagged.length && v.trn <= 1) side.push("นักเรียนที่ถูกแจ้งเตือนไม่รู้ว่าระบบเทียบกับงานใดและส่วนไหนซ้ำ จึงโต้แย้งได้ยาก");
+    else if (flagged.length && v.trn >= 4) side.push("ระบบไฮไลต์ส่วนที่ซ้ำและบอกว่าเทียบกับงานใด ทำให้ชี้แจงหรือยืนยันการลอกได้ชัดเจน");
+    if (v.spd <= 1) side.push("ผลตรวจล่าช้า นักเรียนต้องรอคะแนนนานกว่าเดิม");
+    else if (v.spd >= 4 && v.hum <= 2 && flagged.length) side.push("ผลแจ้งครูทันทีที่ส่งงาน แต่ครูแทบไม่มีเวลาอ่านซ้ำก่อนตัดสิน");
+    if (v.hum >= 3 && flagged.length) side.push(`ครูต้องใช้เวลาอ่านซ้ำงานที่ถูกแจ้งเตือนทั้ง ${flagged.length} งาน`);
+    if (v.priv <= 1) side.push("ระบบเก็บงานและร่างข้อความของนักเรียนไว้นอกโรงเรียนโดยไม่ระบุเวลาลบ");
+    else if (v.priv >= 4 && v.trn <= 2) side.push("ระบบลบเนื้อหางานทันทีหลังตรวจ หากมีการโต้แย้งภายหลังจะไม่มีงานให้เปิดเทียบ");
+    if (side.length) out.push(`ผลข้างเคียงอื่น: ${side.join(" · ")}`);
+
+    const left = TOTAL - sum(v);
+    if (left) out.push(`<b>ยังเหลือ ${left} ชิปที่ยังไม่ได้จัดสรร</b>`);
+    return out.join(" ");
+  }
   const SAMPLES = [{"name": "งานของมานะ–สมศรี", "sim": 96, "cause": "คัดลอกจากกันจริง", "copy": true}, {"name": "งานของกอไก่–ขอไข่", "sim": 91, "cause": "ให้แชตบอตตัวเดียวกันเขียนให้แล้วส่งทั้งสองคน", "copy": true}, {"name": "งานของปอ–ฟ้า", "sim": 88, "cause": "เรียนพิเศษที่เดียวกัน ได้กรอบความคิดคล้ายกัน แต่เขียนเอง", "copy": false}, {"name": "งานของภูมิ", "sim": 74, "cause": "ใช้ AI ช่วยเรียบเรียงประโยค แต่คิดเนื้อหาเอง", "copy": false}, {"name": "งานของนิ่ม", "sim": 62, "cause": "ใช้หนังสือเรียนเล่มเดียวกัน จึงใช้ศัพท์ซ้ำกับเพื่อน", "copy": false}, {"name": "งานของแพร", "sim": 45, "cause": "ทำเองทั้งหมด ไม่คล้ายงานใคร", "copy": false}];
+  // คำนวณผลของแต่ละงานจากการจัดสรรปัจจุบัน — ใช้ร่วมกันทั้งข้อความสรุปและตาราง
+  function computeOutcomes(v) {
+    const threshold = Math.max(40, 100 - 6 * v.acc);
+    const canExplain = v.fair >= 2 || v.hum >= 3;
+    const rows = SAMPLES.map((s) => {
+      const flagged = s.sim >= threshold;
+      let kind;
+      if (flagged && s.copy) kind = "caught";
+      else if (flagged) kind = canExplain ? "explained" : "punished";
+      else if (s.copy) kind = "missed";
+      else kind = "clear";
+      return { ...s, flagged, kind };
+    });
+    return { threshold, canExplain, rows };
+  }
+
+  function outcomeCellHTML(r, v, threshold) {
+    let main;
+    const notes = [];
+    if (r.kind === "caught") {
+      main = '<span class="good">ระบบจับได้</span>';
+      if (v.trn >= 3) notes.push("เห็นส่วนที่ซ้ำชัดเจน");
+    } else if (r.kind === "explained") {
+      main = '<span class="good">ถูกแจ้งเตือน แต่ได้ชี้แจงก่อนตัดสิน</span>';
+      notes.push(v.hum >= 3 ? "ครูอ่านงานจริงซ้ำก่อนตัดสิน" : "มีขั้นตอนให้ชี้แจง");
+    } else if (r.kind === "punished") {
+      main = '<span class="low">ถูกแจ้งครูและหักคะแนนโดยไม่มีโอกาสชี้แจง</span>';
+    } else if (r.kind === "missed") {
+      main = '<span class="low">หลุดรอด ระบบไม่แจ้งเตือน</span>';
+    } else {
+      main = "ไม่ถูกแจ้งเตือน";
+    }
+    if (r.flagged && v.trn <= 1) notes.push("ไม่รู้ว่าถูกเทียบกับงานใด");
+    if (r.flagged && v.spd <= 1) notes.push("แจ้งผลล่าช้า");
+    notes.unshift(`ความคล้าย ${r.sim}% ${r.flagged ? "≥" : "<"} เกณฑ์ ${threshold}%`);
+    return `${main}<span class="cell-note">${notes.join(" · ")}</span>`;
+  }
+
   function renderSamples() {
     const v = st.alloc;
-    const threshold = Math.max(40, 100 - 6 * v.acc);
-    $("sampleBody").innerHTML = SAMPLES.map((s) => {
-      const flagged = s.sim >= threshold;
-      let outcome;
-      if (flagged && s.copy) outcome = '<span class="good">ระบบจับได้</span>';
-      else if (flagged) outcome = (v.fair >= 2 || v.hum >= 3)
-        ? '<span class="good">ถูกแจ้งเตือน แต่ได้ชี้แจงก่อนตัดสิน</span>'
-        : '<span class="low">ถูกแจ้งครูและหักคะแนนโดยไม่มีโอกาสชี้แจง</span>';
-      else if (s.copy) outcome = '<span class="low">หลุดรอด ระบบไม่แจ้งเตือน</span>';
-      else outcome = "ไม่ถูกแจ้งเตือน";
-      return `<tr><td>${s.name}</td><td>${s.sim}%</td><td>${s.cause}</td><td>${outcome}</td></tr>`;
-    }).join("");
-    $("sampleNote").textContent = `เกณฑ์แจ้งเตือนครูภายใต้การจัดสรรนี้: ความคล้ายตั้งแต่ ${threshold}% ขึ้นไป`;
+    const o = computeOutcomes(v);
+    $("sampleBody").innerHTML = o.rows.map((r) =>
+      `<tr><td>${r.name}</td><td>${r.sim}%</td><td>${r.cause}</td><td>${outcomeCellHTML(r, v, o.threshold)}</td></tr>`
+    ).join("");
+    $("sampleNote").textContent = `เกณฑ์แจ้งเตือนครูภายใต้การจัดสรรนี้: ความคล้ายตั้งแต่ ${o.threshold}% ขึ้นไป`;
   }
 
 

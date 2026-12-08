@@ -66,6 +66,10 @@
   .match-row__text { flex: 1; font-size: 12.5px; line-height: 1.5; }
   .match-row select { padding: 7px 8px; border-radius: 8px; border: 1px solid var(--bubble-border); font-family: inherit; font-size: 12px; max-width: 170px; }
 
+  .match-row.match-row--dup { border-color: #d93025; background: #fdecea; }
+  .match-row--dup select { border-color: #d93025; }
+  .match-dup-warn { color: #b3261e; font-size: 12.5px; font-weight: 600; margin: 2px 0 0; }
+  .match-dup-warn:empty { display: none; }
   .quiz__status { text-align: center; font-size: 13px; color: var(--ink-soft); min-height: 18px; margin-top: 10px; }
   .btn { border: none; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
   .btn--submit { display: block; width: 100%; background: var(--th-deep); color: #fff; padding: 14px; font-size: 15px; margin-top: 6px; }
@@ -302,9 +306,34 @@
       `;
       row.querySelector("select").addEventListener("change", (e) => {
         q2Selected[item.key] = e.target.value ? Number(e.target.value) : null;
+        markQ2Duplicates();
       });
       container.appendChild(row);
     });
+    if (!document.getElementById("q2DupWarn")) {
+      const warn = document.createElement("p");
+      warn.id = "q2DupWarn";
+      warn.className = "match-dup-warn";
+      warn.setAttribute("role", "alert");
+      container.after(warn);
+    }
+  }
+
+  // จับคู่แบบ 1 ต่อ 1: ตัวเลือกทางขวาแต่ละข้อใช้ได้เพียงครั้งเดียว
+  function q2HasDuplicates() {
+    const vals = Q2_LEFT.map((item) => q2Selected[item.key]).filter((v) => v != null);
+    return new Set(vals).size !== vals.length;
+  }
+  function markQ2Duplicates() {
+    const counts = {};
+    Q2_LEFT.forEach((item) => { const v = q2Selected[item.key]; if (v != null) counts[v] = (counts[v] || 0) + 1; });
+    document.querySelectorAll("#q2Rows .match-row").forEach((row) => {
+      const v = q2Selected[row.querySelector("select").dataset.key];
+      row.classList.toggle("match-row--dup", v != null && counts[v] > 1);
+    });
+    document.getElementById("q2DupWarn").textContent = q2HasDuplicates()
+      ? "มีการเลือกตัวเลือกเดียวกันซ้ำ แต่ละข้อต้องจับคู่กับตัวเลือกที่ไม่ซ้ำกัน (1 ต่อ 1)"
+      : "";
   }
 
   function gradeQ2() {
@@ -335,6 +364,7 @@
 
     if (q1State.includes(null)) { statusEl.textContent = "กรุณาตอบข้อ 1 ให้ครบทั้ง 5 ข้อ"; return; }
     if (!q2IsComplete()) { statusEl.textContent = "กรุณาจับคู่ข้อ 2 ให้ครบทั้ง 4 ข้อ"; return; }
+    if (q2HasDuplicates()) { markQ2Duplicates(); statusEl.textContent = "ข้อ 2 เลือกตัวเลือกจับคู่ซ้ำกัน กรุณาตรวจสอบให้แต่ละข้อจับคู่กับตัวเลือกที่ไม่ซ้ำกัน"; return; }
 
     submitBtn.disabled = true;
     statusEl.textContent = "กำลังตรวจคะแนน...";

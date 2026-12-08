@@ -45,6 +45,11 @@
   .option { display: block; border: 1px solid var(--bubble-border); border-radius: 10px; padding: 12px; margin-bottom: 8px; cursor: pointer; font-size: 13px; line-height: 1.5; }
   .option input { margin-right: 8px; }
   .option.selected { border-color: var(--th-mid); background: #eaf2fa; }
+  .option.option--disabled { opacity: .5; cursor: not-allowed; }
+  .q-limit { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; margin: 4px 0 0; color: var(--ink-soft); }
+  .q-limit__count b { color: var(--th-mid); }
+  .q-limit__warn { color: #b3261e; font-weight: 600; }
+  .q-limit__warn:empty { display: none; }
 
   textarea { width: 100%; border: 1px solid var(--bubble-border); border-radius: 10px; padding: 10px 12px; font-family: inherit; font-size: 14px; resize: vertical; }
 
@@ -144,6 +149,10 @@
       <h2>ข้อ 5 — เลือกแนวปฏิบัติที่ช่วยป้องกันปัญหานี้ได้จริง</h2>
       <p class="quiz__desc">เลือกข้อความที่เป็นแนวปฏิบัติซึ่งช่วยป้องกันปัญหาแบบเดียวกับในคดีนี้ได้จริง จำนวน 2 ข้อ เท่านั้น</p>
       <div id="q2List"></div>
+      <div class="q-limit">
+        <span class="q-limit__count" id="q2Count">เลือกแล้ว <b>0</b> / 2 ข้อ</span>
+        <span class="q-limit__warn" id="q2Warn" role="alert"></span>
+      </div>
     </div>
 
     <div class="quiz__card">
@@ -245,7 +254,19 @@
     "เชื่อคำตอบของแชทบอทได้ หากคำตอบใช้ภาษาทางการและระบุกำหนดเวลาชัดเจน",
   ];
   const Q2_CORRECT = [0, 2]; // ข้อ 1 และ ข้อ 3
+  const Q2_LIMIT = 2;
   const q2Checked = new Set();
+
+  function updateQ2Limit(warnText) {
+    const container = document.getElementById("q2List");
+    const full = q2Checked.size >= Q2_LIMIT;
+    container.querySelectorAll("label.option").forEach((label) => {
+      const inp = label.querySelector("input");
+      label.classList.toggle("option--disabled", full && !inp.checked);
+    });
+    document.getElementById("q2Count").innerHTML = `เลือกแล้ว <b>${q2Checked.size}</b> / ${Q2_LIMIT} ข้อ`;
+    document.getElementById("q2Warn").textContent = warnText || "";
+  }
 
   function renderQ2() {
     const container = document.getElementById("q2List");
@@ -255,11 +276,19 @@
       label.className = "option";
       label.innerHTML = `<input type="checkbox" value="${i}" /> ${i + 1}. ${text}`;
       label.querySelector("input").addEventListener("change", (e) => {
+        if (e.target.checked && q2Checked.size >= Q2_LIMIT) {
+          // จำกัดสูงสุด 2 ข้อ: ไม่ให้เลือกข้อที่ 3
+          e.target.checked = false;
+          updateQ2Limit(`เลือกได้สูงสุด ${Q2_LIMIT} ข้อ — ยกเลิกข้อที่เลือกไว้ก่อนหากต้องการเปลี่ยน`);
+          return;
+        }
         if (e.target.checked) q2Checked.add(i); else q2Checked.delete(i);
         label.classList.toggle("selected", e.target.checked);
+        updateQ2Limit("");
       });
       container.appendChild(label);
     });
+    updateQ2Limit("");
   }
 
   function gradeQ2() {
@@ -294,7 +323,13 @@
     const q3_text = document.getElementById("q3Text").value.trim();
 
     if (q1State.includes(null)) { statusEl.textContent = "กรุณาตอบข้อ 4 ให้ครบทั้ง 5 ข้อ"; return; }
-    if (q2Checked.size === 0) { statusEl.textContent = "กรุณาเลือกคำตอบข้อ 5 อย่างน้อย 1 ข้อ"; return; }
+    if (q2Checked.size !== Q2_LIMIT) {
+      const msg = `ข้อ 5 ต้องเลือกให้ครบ ${Q2_LIMIT} ข้อพอดี (ขณะนี้เลือก ${q2Checked.size} ข้อ)`;
+      statusEl.textContent = msg;
+      updateQ2Limit(msg);
+      document.getElementById("q2List").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     if (!q3_text) { statusEl.textContent = "กรุณาตอบข้อ 6"; return; }
 
     submitBtn.disabled = true;
