@@ -155,7 +155,7 @@
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
   .checks { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12.5px; line-height: 1.7; }
   .checks .yes { color: var(--ok); } .checks .no { color: var(--danger); }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
   :focus-visible { outline: 3px solid #2d7dd2; outline-offset: 2px; }
 
   /* ---- ข้ออัตนัย: รอการตรวจคะแนน ---- */
@@ -187,6 +187,9 @@
   body.answers-locked .plan-wrap button { cursor:default; }
   body.answers-locked select:disabled, body.answers-locked input:disabled { color:#1c1a17; opacity:1; }
   body.answers-locked textarea[readonly], body.answers-locked textarea[readonly]:focus { cursor:default; outline:none; box-shadow:none; }
+  /* QA-16: การตัดบรรทัดภาษาไทย ไม่ใช้ break-all และกันวลีที่เบราว์เซอร์ตัดผิดไว้ด้วย .nobr */
+  body { word-break: normal; overflow-wrap: break-word; line-break: auto; }
+  .nobr { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -223,7 +226,7 @@
         </div>
         <div class="msg">
           <div class="msg__avatar" data-avatar="fah"></div>
-          <div class="msg__col"><div class="msg__name">ฟ้า</div><div class="msg__bubble">เจ๋งมาก แต่ภาพไว้ฝึกระบบจะเอามาจากไหนอะ</div></div>
+          <div class="msg__col"><div class="msg__name">ฟ้า</div><div class="msg__bubble">เจ๋งมาก แต่ภาพไว้ฝึกระบบจะเอามา<span class="nobr">จากไหนอะ</span></div></div>
         </div>
         <div class="msg msg--me">
           <div class="msg__avatar" data-avatar="bam"></div>
@@ -440,9 +443,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 

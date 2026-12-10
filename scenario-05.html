@@ -27,7 +27,8 @@
   .mac-window__dot--yellow { background: #febc2e; }
   .mac-window__dot--green { background: #28c840; }
   .mac-window__addressbar { flex: 1; margin-left: 8px; background: #3a3a3a; border-radius: 6px; padding: 4px 10px; font-size: 11px; color: #aaa; text-align: center; }
-  .mac-window__content { background: var(--paper); max-height: 72vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  /* QA-13: ให้หน้าต่างขยายความสูงตามเนื้อหา ไม่ตัดความคิดเห็นบรรทัดล่าง */
+  .mac-window__content { background: var(--paper); height: auto; max-height: none; overflow: visible; }
   .content-wide { width: 100%; max-width: 760px; margin: 28px auto 0; }
   @media (min-width: 640px) { .quiz, .result { padding-left: 32px; padding-right: 32px; } }
 
@@ -125,7 +126,7 @@
   .result__item { background: #fff; border: 1px solid var(--bubble-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .result__item-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
 
   /* ---- ข้ออัตนัย: รอการตรวจคะแนน ---- */
   .pending-badge { display:inline-block; background:#fff4d6; color:#8a5a00; border:1px solid #f0d58a;
@@ -289,9 +290,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 
@@ -371,7 +370,7 @@
       const row = document.createElement("div");
       row.className = "order-row";
       row.innerHTML = `
-        <div class="order-row__text">${item.text}</div>
+        <div class="order-row__text"><strong>${item.key}.</strong> ${item.text}</div>
         <select data-key="${item.key}">
           <option value="">ลำดับ</option>
           <option value="1">1</option>
@@ -425,7 +424,7 @@
     if (q2HasDuplicates()) { statusEl.textContent = "ข้อ 2 เลือกลำดับซ้ำกัน กรุณาตรวจสอบให้แต่ละข้อมีลำดับไม่ซ้ำกัน"; return; }
 
     submitBtn.disabled = true;
-    statusEl.textContent = "กำลังตรวจคะแนน...";
+    statusEl.textContent = "กำลังบันทึกคำตอบ...";
 
     const q1Result = gradeQ1();
     const q2Result = gradeQ2();
@@ -546,16 +545,29 @@
       }, 5000);
     }, 3000);
 
-    // คอมเมนต์ผู้ใช้ทั่วไป: พิมพ์ทีละตัวอักษรจนครบ รอ 7 วินาที แล้ววนพิมพ์ใหม่
+    // คอมเมนต์ผู้ใช้ทั่วไป: พิมพ์ทีละกลุ่มอักษรจนครบ รอ 7 วินาที แล้ววนพิมพ์ใหม่
+    // QA-15: แบ่งเป็นกลุ่มอักษรไทย (สระหน้า เ แ โ ใ ไ ติดกับพยัญชนะถัดไป / สระบน-ล่างและวรรณยุกต์ติดกับตัวก่อนหน้า)
+    // เพื่อไม่ให้ระหว่างพิมพ์เห็นสระลอยเกินท้ายประโยค เช่น "ผมกรอกไปแล้วไ"
     const COMMENT_TEXT = "ได้จริง ผมกรอกไปแล้วได้สกินเลย!";
+    const COMMENT_CHUNKS = (function (s) {
+      const chunks = [];
+      let lead = "";
+      for (const ch of s) {
+        if (/[เ-ไ]/.test(ch)) { lead += ch; continue; }
+        if (/[ัิ-ฺ็-๎]/.test(ch) && chunks.length && !lead) { chunks[chunks.length - 1] += ch; continue; }
+        chunks.push(lead + ch); lead = "";
+      }
+      if (lead) chunks.push(lead);
+      return chunks;
+    })(COMMENT_TEXT);
     const typedEl = document.getElementById("typedComment");
     function typeLoop() {
       let i = 0;
       typedEl.textContent = "";
       const typeInterval = setInterval(() => {
         i++;
-        typedEl.textContent = COMMENT_TEXT.slice(0, i);
-        if (i >= COMMENT_TEXT.length) {
+        typedEl.textContent = COMMENT_CHUNKS.slice(0, i).join("");
+        if (i >= COMMENT_CHUNKS.length) {
           clearInterval(typeInterval);
           setTimeout(typeLoop, 7000);
         }

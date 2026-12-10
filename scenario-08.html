@@ -23,7 +23,8 @@
 
   .device-frame { width: 390px; max-width: 100%; margin: 0 auto; padding: 12px 12px 18px; background: #141414; border-radius: 38px; box-shadow: 0 24px 50px rgba(0,0,0,.35); position: relative; }
   .device-frame__notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 120px; height: 20px; background: #141414; border-radius: 0 0 14px 14px; z-index: 6; }
-  .device-screen { background: var(--paper); border-radius: 26px; overflow-y: auto; height: min(640px, 72vh); position: relative; -webkit-overflow-scrolling: touch; }
+  /* QA-13: ให้หน้าจอขยายความสูงตามเนื้อหา ไม่ตัดข้อความ/ปุ่มบรรทัดล่าง */
+  .device-screen { background: var(--paper); border-radius: 26px; overflow: hidden; height: auto; min-height: min(640px, 72vh); position: relative; }
   .content-wide { width: 100%; max-width: 760px; margin: 28px auto 0; }
   @media (min-width: 640px) { .quiz, .result { padding-left: 32px; padding-right: 32px; } }
 
@@ -101,7 +102,7 @@
   .result__item { background: #fff; border: 1px solid var(--bubble-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .result__item-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
 
   /* ---- ข้ออัตนัย: รอการตรวจคะแนน ---- */
   .pending-badge { display:inline-block; background:#fff4d6; color:#8a5a00; border:1px solid #f0d58a;
@@ -132,6 +133,9 @@
   body.answers-locked .plan-wrap button { cursor:default; }
   body.answers-locked select:disabled, body.answers-locked input:disabled { color:#1c1a17; opacity:1; }
   body.answers-locked textarea[readonly], body.answers-locked textarea[readonly]:focus { cursor:default; outline:none; box-shadow:none; }
+  /* QA-16: การตัดบรรทัดภาษาไทย ไม่ใช้ break-all และกันวลีที่เบราว์เซอร์ตัดผิดไว้ด้วย .nobr */
+  body { word-break: normal; overflow-wrap: break-word; line-break: auto; }
+  .nobr { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -146,7 +150,7 @@
   <a class="back-link" href="index.html">‹ กลับไปหน้าหลัก</a>
 
   <div class="scenario-intro">
-    <p>ชมรมอีสปอร์ตของโรงเรียนมัธยมแห่งหนึ่งนัดประชุมประจำเดือนเพื่อเลือกเกมที่จะใช้แข่งขันในงานกีฬาสีปีนี้ สมาชิกแบ่งเป็นสองฝ่าย ฝ่ายหนึ่งนำโดย "ปั้น" เชียร์เกม "เดือด: อารีนา" เกมต่อสู้ออนไลน์ที่เพิ่งอัปเดตแพตช์ใหญ่เมื่อเดือนมีนาคมของปีการศึกษานี้ ส่วนอีกฝ่ายนำโดย "ต้นข้าว" เชียร์เกมอื่นที่เล่นกันมานานในชมรม ปั้นเปิดโทรศัพท์ให้เพื่อนดูโพสต์อินโฟกราฟิกที่บริษัทผู้พัฒนาเกม Blaze Studio โพสต์ลงอินสตาแกรมทางการเมื่อสัปดาห์ก่อน ด้านล่างนี้คือโพสต์อินโฟกราฟิกที่ปั้นนำเสนอ</p>
+    <p>ชมรมอีสปอร์ตของโรงเรียนมัธยมแห่งหนึ่งนัดประชุมประจำเดือนเพื่อเลือกเกมที่จะใช้แข่งขันในงานกีฬาสีปีนี้ สมาชิกแบ่งเป็นสองฝ่าย ฝ่ายหนึ่งนำโดย "ปั้น" เชียร์เกม "เดือด: อารีนา" เกมต่อสู้ออนไลน์ที่เพิ่งอัปเดตแพตช์ใหญ่เมื่อเดือนมีนาคมของปีการศึกษานี้ ส่วนอีกฝ่ายนำโดย "ต้นข้าว" เชียร์เกมอื่นที่เล่นกันมานานในชมรม ปั้นเปิดโทรศัพท์ให้เพื่อนดูโพสต์อินโฟกราฟิกที่บริษัทผู้พัฒนาเกม Blaze Studio โพสต์ลง<span class="nobr">อินสตาแกรม</span>ทางการเมื่อสัปดาห์ก่อน ด้านล่างนี้คือโพสต์อินโฟกราฟิกที่ปั้นนำเสนอ</p>
   </div>
 
  <div class="device-frame">
@@ -241,9 +245,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 

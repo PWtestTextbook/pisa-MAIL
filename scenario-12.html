@@ -20,18 +20,19 @@
   .scenario-intro { max-width: 760px; margin: 0 auto 20px; background: #fff; border: 1px solid var(--bubble-border); border-radius: var(--radius); padding: 18px 20px; }
   .scenario-intro p { margin: 0; font-size: 13.5px; line-height: 1.85; color: var(--ink); }
 
-  .device-frame { width: 390px; max-width: 100%; margin: 0 auto; padding: 12px 12px 18px; background: #141414; border-radius: 38px; box-shadow: 0 24px 50px rgba(0,0,0,.35); position: relative; }
-  .device-frame__notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 120px; height: 20px; background: #141414; border-radius: 0 0 14px 14px; z-index: 6; }
-  .device-screen { background: linear-gradient(180deg,#2a1a1f,#120a0c); border-radius: 26px; overflow-y: auto; height: min(640px, 72vh); position: relative; -webkit-overflow-scrolling: touch; color: #fff; }
+  /* ภาพเหตุการณ์ (คุณยายรับโทรศัพท์บ้าน) + แผงเล่นเสียงสายสนทนา แทนกรอบหน้าจอสมาร์ทโฟน */
+  .call-scene { width: 440px; max-width: 100%; margin: 0 auto; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.35); background: #120a0c; color: #fff; }
+  .call-scene__photo { position: relative; margin: 0; }
+  .call-scene__photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+  .call-scene__photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 12px; font-size: 12px; line-height: 1.5; color: #f3e6e8; background: linear-gradient(to top, rgba(18,10,12,.85), rgba(18,10,12,0)); }
   .content-wide { width: 100%; max-width: 760px; margin: 28px auto 0; }
   @media (min-width: 640px) { .quiz, .result { padding-left: 32px; padding-right: 32px; } }
 
-  .call-screen { padding: 36px 24px 24px; text-align: center; }
-  .call-screen__label { font-size: 12.5px; color: #d8b9bf; margin-bottom: 6px; }
+  .call-screen { padding: 18px 20px 22px; text-align: center; background: linear-gradient(180deg,#2a1a1f,#120a0c); }
+  .call-screen__label { font-size: 12.5px; color: #d8b9bf; margin-bottom: 4px; }
   .call-screen__number { font-size: 19px; font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; }
-  .call-screen__flag { display: inline-block; font-size: 11px; background: rgba(168,50,74,.35); color: #ffb3c0; padding: 3px 10px; border-radius: 999px; margin-bottom: 18px; }
-  .call-screen__avatar { width: 84px; height: 84px; border-radius: 50%; background: #3a2a2e; display: flex; align-items: center; justify-content: center; font-size: 34px; margin: 0 auto 18px; }
-  .call-screen__status { font-size: 12.5px; color: #d8b9bf; margin-bottom: 26px; }
+  .call-screen__flag { display: inline-block; font-size: 11px; background: rgba(168,50,74,.35); color: #ffb3c0; padding: 3px 10px; border-radius: 999px; margin-bottom: 12px; }
+  .call-screen__status { font-size: 12.5px; color: #d8b9bf; margin-bottom: 14px; }
 
   .player-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 18px; }
   .player-card__row { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 14px; }
@@ -81,7 +82,7 @@
   .result__item { background: #fff; border: 1px solid var(--bubble-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .result__item-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
 
   /* ---- ข้ออัตนัย: รอการตรวจคะแนน ---- */
   .pending-badge { display:inline-block; background:#fff4d6; color:#8a5a00; border:1px solid #f0d58a;
@@ -126,19 +127,20 @@
   <a href="index.html" style="display:block; width:fit-content; margin:0 auto 14px; font-size:13px; color:var(--th-deep); text-decoration:none; font-weight:600;">‹ กลับไปหน้าหลัก</a>
 
   <div class="scenario-intro">
-    <p>คุณยายทองสุข อายุ 68 ปี อาศัยอยู่คนเดียวในบ้านไม้ชั้นเดียวกลางสวนมะม่วงที่จังหวัดสุพรรณบุรี ลูกชายคนเดียวชื่อบุญเลิศและลูกสะใภ้ย้ายไปทำงานที่กรุงเทพฯ มาแล้วกว่าสิบปี ทุกปิดเทอมจะส่งหลานชายคนโตชื่อ "ต้นกล้า" หรือที่คนในบ้านเรียกกันสั้นๆ ว่า "ต้น" อายุ 16 ปี มาอยู่กับยายที่ต่างจังหวัดเสมอ ต้นเป็นเด็กร่าเริงชอบเล่นกีตาร์และอัดคลิปร้องเพลงลงติ๊กต็อกกับยูทูบเป็นประจำ มีผู้ติดตามหลักพันคน คลิปล่าสุดที่ต้นร้องเพลง "เธอผู้ไม่แพ้ใคร" มีคนดูมากกว่าสองหมื่นครั้งภายในสัปดาห์เดียว และยายเองก็เปิดฟังซ้ำแล้วซ้ำเล่าเพราะคิดถึงเสียงหลาน</p>
-    <p style="margin-top:10px;">บ่ายวันอังคารขณะยายทองสุขกำลังนั่งพักดูละครหลังข่าวอยู่ในห้องนั่งเล่น โทรศัพท์บ้านเครื่องเก่าที่ใช้เบอร์เดิมมากว่าสิบปีก็ดังขึ้นกะทันหัน หมายเลขที่ปรากฏบนจอเป็นเบอร์แปลกที่มีรหัสประเทศนำหน้าไม่คุ้นตา แต่ยายไม่ทันสังเกตเพราะสายตาเริ่มไม่ดีและรีบคว้าหูโทรศัพท์ขึ้นรับทันที ด้วยความเป็นห่วงว่าอาจเป็นเรื่องด่วนของคนในครอบครัวที่อยู่ไกล เสียงปลายสายเป็นเสียงเด็กหนุ่มพูดสั่นเครือคล้ายเสียงต้นมากจนยายแทบไม่ทันตั้งข้อสงสัยเลยสักนิด ลองฟังคลิปเสียงบทสนทนาทั้งหมดด้านล่างนี้</p>
+    <p>คุณยายทองสุข อายุ 68 ปี อาศัยอยู่คนเดียวในบ้านไม้ชั้นเดียวกลางสวนมะม่วงที่จังหวัดสุพรรณบุรี ลูกชายคนเดียวชื่อบุญเลิศและลูกสะใภ้ย้ายไปทำงานที่กรุงเทพฯ มาแล้วกว่าสิบปี ทุกปิดเทอมจะส่งหลานชายคนโตชื่อ "ต้นกล้า" หรือที่คนในบ้านเรียกกันสั้นๆ ว่า "ต้น" อายุ 16 ปี มาอยู่กับยายที่ต่างจังหวัดเสมอ ต้นเป็นเด็กร่าเริงชอบเล่นกีตาร์และอัดคลิปร้องเพลงลงติ๊กต็อกกับยูทูบเป็นประจำ มีผู้ติดตามหลักพันคน คลิปล่าสุดที่ต้นร้องเพลง "เธอผู้ไม่แพ้ใคร" มีคนดูมากกว่าสองหมื่นครั้งภายในสัปดาห์เดียว และยายเองก็เปิดฟังซ้ำแล้วซ้ำเล่าเพราะคิดถึงเสียงหลาน </p>
+    <p style="margin-top:10px;">บ่ายวันอังคารขณะยายทองสุขกำลังนั่งพักดูละครหลังข่าวอยู่ในห้องนั่งเล่น โทรศัพท์บ้านเครื่องเก่าที่ใช้เบอร์เดิมมากว่าสิบปีก็ดังขึ้นกะทันหัน หมายเลขที่ปรากฏบนจอเป็นเบอร์แปลกที่มีรหัสประเทศนำหน้าไม่คุ้นตา แต่ยายไม่ทันสังเกตเพราะสายตาเริ่มไม่ดีและรีบคว้าหูโทรศัพท์ขึ้นรับทันที ด้วยความเป็นห่วงว่าอาจเป็นเรื่องด่วนของคนในครอบครัวที่อยู่ไกล เสียงปลายสายเป็นเสียงเด็กหนุ่มพูดสั่นเครือคล้ายเสียงต้นมากจนยายแทบไม่ทันตั้งข้อสงสัยเลยสักนิด ลองฟังคลิปเสียงบทสนทนาทั้งหมดด้านล่างนี้    ------แต่ ข้อสอบข้อนี้ ยังขัดแย้ง ระหว่างโทรศัพท์พื้นฐานกับ การแสดงเบอร์ แปลกต่างประเทศ จึงยังต้องรอ การยืนยันจากต้นฉบับผู้ออกข้อสอบ ว่าจะปรับอย่างไร ดี  -----</p>
   </div>
 
- <div class="device-frame">
-  <div class="device-frame__notch"></div>
-  <div class="device-screen">
+ <div class="call-scene">
+  <figure class="call-scene__photo">
+    <img src="images/scenario-12-grandmom.jpg" width="720" height="960" alt="คุณยายทองสุขยืนรับโทรศัพท์บ้านแบบติดผนังในบ้านไม้" loading="lazy" />
+    <figcaption>คุณยายทองสุขรีบรับสายโทรศัพท์บ้านที่ดังขึ้นกะทันหัน</figcaption>
+  </figure>
 
     <div class="call-screen">
-      <div class="call-screen__label">สายเรียกเข้า</div>
+      <div class="call-screen__label">สายเรียกเข้าจากหมายเลข</div>
       <div class="call-screen__number">+1 (947) 302-xxxx</div>
       <div class="call-screen__flag">⚠ เบอร์ต่างประเทศ ไม่บันทึกชื่อผู้ติดต่อ</div>
-      <div class="call-screen__avatar">📞</div>
       <div class="call-screen__status" id="callStatus">กำลังสนทนา — 00:00</div>
 
       <div class="player-card">
@@ -160,7 +162,6 @@
       </div>
     </div>
 
-  </div>
  </div>
 
   <div class="content-wide">
@@ -204,9 +205,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 

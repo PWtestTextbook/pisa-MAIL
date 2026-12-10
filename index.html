@@ -11,6 +11,20 @@
      ตั้งค่าเฉพาะไฟล์นี้: ใส่ URL ของ Google Apps Script Web App ที่ได้จาก Code.gs
      (ดูวิธีขอ URL ในไฟล์ Code.gs / SETUP.md)
      =================================================================== */
+  /* QA-16: การตัดบรรทัดภาษาไทย ไม่ใช้ break-all และกันวลีที่เบราว์เซอร์ตัดผิดไว้ด้วย .nobr */
+  body { word-break: normal; overflow-wrap: break-word; line-break: auto; }
+  .nobr { white-space: nowrap; }
+  /* QA-16: มือถือ (<=520px) ให้ป้ายสถานะขึ้นบรรทัดใหม่ใต้ชื่อสถานการณ์ ชื่อเรื่องจะได้มีพื้นที่เต็มแถว */
+  .scenario-item__left { flex: 1 1 auto; }
+  .scenario-item__title { min-width: 0; }
+  @media (max-width: 520px) {
+    .scenario-item { flex-wrap: wrap; align-items: flex-start; row-gap: 8px; padding: 12px; }
+    .scenario-item__left { flex: 1 1 100%; }
+    .scenario-item__num { width: 26px; height: 26px; font-size: 12px; }
+    .scenario-item__icon, .scenario-item__icon svg { width: 40px; height: 40px; }
+    .scenario-item__right { flex: 1 1 100%; align-items: flex-start; padding-left: 86px; }
+    .badge--pending { text-align: left; }
+  }
 </style>
 <style>
   :root {
@@ -66,6 +80,11 @@
     font-family: inherit; font-size: 14px; cursor: pointer;
   }
   .btn--primary { background: var(--navy); color: #fff; width: 100%; }
+  /* QA-22: หัวแผงสรุปผล + ปุ่มเปลี่ยนผู้ใช้ */
+  .panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .panel__head h2 { margin: 0; flex: 1 1 220px; }
+  .btn--ghost { background: transparent; color: var(--navy); border: 1px solid var(--card-border); padding: 7px 12px; font-size: 12.5px; white-space: nowrap; }
+  .btn--ghost:hover { background: #f4f3ee; }
   .form-msg { font-size: 12.5px; color: #9b3b3b; margin-top: 6px; min-height: 16px; }
 
   .summary { display: flex; gap: 8px; margin-bottom: 4px; }
@@ -143,7 +162,11 @@
   <!-- ===== หน้าหลังลงทะเบียน: สรุปผล + เมนูสถานการณ์ ===== -->
   <div id="appWrap">
     <div class="panel">
-      <h2 id="welcomeText"></h2>
+      <!-- QA-22: ปุ่มเปลี่ยนผู้ใช้ / ออกจากระบบ -->
+      <div class="panel__head">
+        <h2 id="welcomeText"></h2>
+        <button class="btn btn--ghost" id="logoutBtn" type="button">เปลี่ยนผู้ใช้ / ออกจากระบบ</button>
+      </div>
       <div class="summary">
         <div class="summary__box">
           <div class="summary__num" id="doneCount">0</div>
@@ -155,7 +178,7 @@
         </div>
         <div class="summary__box">
           <div class="summary__num" id="totalPercent">0%</div>
-          <div class="summary__label">คิดเป็นร้อยละ</div>
+          <div class="summary__label" id="percentLabel">คิดเป็นร้อยละ</div>
         </div>
       </div>
       <p class="pending-note" id="pendingNote" hidden></p>
@@ -328,7 +351,7 @@
     { id: "scenario-13", title: "การตั้งค่าความเป็นส่วนตัวแอป", file: "scenario-13.html", ready: true },
     { id: "scenario-14", title: "ผลลัพธ์จากการค้นหาข้อมูล", file: "scenario-14.html", ready: true },
     { id: "scenario-15", title: "สภานักเรียนฝึกระบบตรวจชุดนักเรียนจากภาพเพื่อน", file: "scenario-15.html", ready: true },
-    { id: "scenario-16", title: "ภาพตลาดน้ำท่วมในกลุ่มไลน์", file: "scenario-16.html", ready: true },
+    { id: "scenario-16", title: "ข้อความเตือนภัยในกลุ่มไลน์พร้อมภาพตารางผลตรวจ (ตลาดน้ำท่วม)", file: "scenario-16.html", ready: true },
     { id: "scenario-17", title: "ระบบคัดกรองใบสมัครค่ายนักคิดรุ่นเยาว์", file: "scenario-17.html", ready: true },
     { id: "scenario-18", title: "แอปจำแนกภาพขนมไทย", file: "scenario-18.html", ready: true },
     { id: "scenario-19", title: "ตลาดท่าน้ำวัดโพธิ์งาม", file: "scenario-19.html", ready: true },
@@ -371,6 +394,7 @@
     let totalScore = 0;
     let totalMaxScore = 0;
     let pendingCount = 0;
+    let pendingEssayMax = 0;
 
     SCENARIOS.forEach((sc, idx) => {
       const record = progressRecords.find((r) => r.scenario_id === sc.id);
@@ -389,6 +413,7 @@
         totalMaxScore += sc2.possible;
         if (sc2.pending) {
           pendingCount++;
+          pendingEssayMax += sc2.essayMax;
           badgeHtml = sc2.objectiveMax > 0
             ? `<span class="badge badge--pending">ปรนัย ${sc2.earned}/${sc2.objectiveMax}<small>อัตนัย: รอการตรวจคะแนน</small></span>`
             : `<span class="badge badge--pending">ทำแล้ว<small>อัตนัย: รอการตรวจคะแนน</small></span>`;
@@ -422,12 +447,18 @@
     document.getElementById("totalScore").textContent = totalScore;
     document.getElementById("totalPercent").textContent = totalMaxScore ? `${Math.round((totalScore / totalMaxScore) * 100)}%` : "0%";
 
+    // QA-22: ระบุชัดว่าคะแนนรวม/ร้อยละคิดจากส่วนที่ตรวจแล้วเท่านั้น และบอกจำนวนคะแนนที่รอตรวจ
     const noteEl = document.getElementById("pendingNote");
+    const percentLabel = document.getElementById("percentLabel");
     if (pendingCount > 0) {
       noteEl.hidden = false;
-      noteEl.textContent = `คะแนนรวมยังไม่รวมข้ออัตนัยของ ${pendingCount} สถานการณ์ ซึ่งรอการตรวจคะแนน`;
+      noteEl.textContent = `ⓘ คะแนนรวมและร้อยละคิดจากส่วนที่ตรวจแล้วเท่านั้น (${totalScore} จาก ${totalMaxScore} คะแนน) ` +
+        `ยังไม่รวมข้ออัตนัยของ ${pendingCount} สถานการณ์` + (pendingEssayMax ? ` อีก ${pendingEssayMax} คะแนน` : "") +
+        ` ซึ่งรอครูตรวจ — คะแนนส่วนนี้ไม่ได้ถูกนับเป็นศูนย์`;
+      percentLabel.textContent = "ร้อยละ (เฉพาะส่วนที่ตรวจแล้ว)";
     } else {
       noteEl.hidden = true;
+      percentLabel.textContent = "คิดเป็นร้อยละ";
     }
   }
 
@@ -463,8 +494,17 @@
     renderScenarioList();
   }
 
+  // QA-22: จำว่าเข้าสู่ระบบแล้ว "ในแท็บนี้" (sessionStorage) เพื่อให้กดกลับหน้าหลักจากสถานการณ์แล้วเข้า Dashboard ได้ทันที
+  // ปิดเบราว์เซอร์/แท็บแล้วค่านี้หายเอง เครื่องที่ใช้ร่วมกันจึงยังกลับไปหน้ากรอกข้อมูล (มีค่ากรอกไว้ให้) เหมือนเดิม
+  const SESSION_KEY = "pisaMailSession";
+  function hasSession(profile) {
+    try { return !!profile && sessionStorage.getItem(SESSION_KEY) === profile.studentKey; }
+    catch (e) { return false; }
+  }
+
   async function enterApp(profile) {
     saveProfile(profile);
+    try { sessionStorage.setItem(SESSION_KEY, profile.studentKey); } catch (e) {}
     document.getElementById("registerPanel").style.display = "none";
     document.getElementById("appWrap").style.display = "block";
     document.getElementById("welcomeText").textContent =
@@ -489,13 +529,29 @@
     enterApp({ name, grade, school, studentKey });
   });
 
-  // ถ้าเคยกรอกข้อมูลไว้แล้วในเครื่องนี้ ให้กรอกให้อัตโนมัติ (ยังต้องกดเข้าสู่แบบทดสอบเองเพื่อยืนยันตัวตน)
+  // QA-22: ออกจากระบบ / เปลี่ยนผู้ใช้ — ลบสถานะการเข้าใช้และข้อมูลผู้ใช้ในเครื่องนี้ แล้วกลับไปหน้ากรอกข้อมูลว่าง
+  document.getElementById("logoutBtn").addEventListener("click", () => {
+    if (!confirm("ต้องการออกจากระบบเพื่อเปลี่ยนผู้ใช้หรือไม่?\n(คะแนนที่ส่งแล้วยังบันทึกอยู่ในระบบ กรอกชื่อ-ชั้น-โรงเรียนชุดเดิมเพื่อดูความก้าวหน้าได้อีกครั้ง)")) return;
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    localStorage.removeItem("pisaMailProfile");
+    progressRecords = [];
+    ["inName", "inGrade", "inSchool"].forEach((id) => { document.getElementById(id).value = ""; });
+    document.getElementById("formMsg").textContent = "";
+    document.getElementById("appWrap").style.display = "none";
+    document.getElementById("registerPanel").style.display = "";
+    document.getElementById("loadingNote").textContent = "กำลังโหลดความก้าวหน้า...";
+    document.getElementById("inName").focus();
+  });
+
+  // ถ้าเข้าสู่ระบบไว้แล้วในแท็บนี้ (เช่น กดกลับหน้าหลักจากสถานการณ์) ให้เข้า Dashboard ทันที
+  // ถ้ายังไม่ได้เข้าในแท็บนี้ แต่เคยกรอกไว้ในเครื่องนี้ ให้กรอกให้อัตโนมัติ (ยังต้องกดเข้าสู่แบบทดสอบเองเพื่อยืนยันตัวตน)
   (function prefill() {
     const p = loadProfile();
     if (p) {
       document.getElementById("inName").value = p.name || "";
       document.getElementById("inGrade").value = p.grade || "";
       document.getElementById("inSchool").value = p.school || "";
+      if (hasSession(p)) enterApp(p);
     }
   })();
 </script>

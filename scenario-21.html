@@ -145,7 +145,7 @@
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
   .checks { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12.5px; line-height: 1.7; }
   .checks .yes { color: var(--ok); } .checks .no { color: var(--danger); }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
   :focus-visible { outline: 3px solid #2d7dd2; outline-offset: 2px; }
 
   .tool { max-width: 1120px; margin: 32px auto 0; background: #fff; border: 1px solid var(--bubble-border); border-radius: var(--radius); padding: 18px; }
@@ -323,9 +323,6 @@
       <div id="traceBody"></div>
       <p class="note-small">ข้อมูลนี้ใช้เป็นหลักฐานประกอบเท่านั้น</p>
     </div>
-    <details class="rubric"><summary>ดูเกณฑ์การให้คะแนน (สำหรับผู้ตรวจ)</summary>
-      <p>ไม่มีการจัดสรรชิปแบบใดที่ถูกที่สุด ผู้ตรวจพิจารณาว่านักเรียนจัดสรรชิปครบ 12 ชิป ระบุอย่างจงใจว่ายอมให้คุณสมบัติใดลดลงอย่างน้อย 2 อย่าง ชี้กลุ่มคนที่ได้รับผลอย่างเจาะจงและเป็นรูปธรรม และเชื่อมโยงคำอธิบายกับตัวเลขชิปที่จัดสรรจริง การจัดสรรที่ “เท่ากันทุกช่อง” หรือ “ดีที่สุดแล้ว” โดยไม่กล่าวถึงสิ่งที่เสียไปไม่ได้คะแนน</p>
-    </details>
   </section>
 
   <div class="content-wide">
@@ -381,9 +378,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 
@@ -786,15 +781,17 @@
   }));
 
   // ---------- บันทึกการจัดสรรเป็นคำตอบ ----------
-  function snapText(s) {
-    if (!s) return "ยังไม่ได้บันทึก กดปุ่ม “ใช้ค่านี้เป็นคำตอบ” เพื่อบันทึกการจัดสรรปัจจุบัน";
+  // QA-15: อ้างชื่อปุ่มจริงของแต่ละช่องบันทึก (ข้อ 1 / ข้อ 2 รอบแรก / ข้อ 2 รอบสอง)
+  const SNAP_BTN_LABEL = { q46: "ใช้ค่านี้เป็นคำตอบ", q47a: "บันทึกรอบแรก (ในฐานะนักเรียน)", q47b: "บันทึกรอบสอง (ในฐานะผู้ปกครองของผู้ถูกกระทบ)" };
+  function snapText(s, slot) {
+    if (!s) return `ยังไม่ได้บันทึก กดปุ่ม “${SNAP_BTN_LABEL[slot] || "ใช้ค่านี้เป็นคำตอบ"}” เพื่อบันทึกการจัดสรรปัจจุบัน`;
     const left = TOTAL - sum(s.alloc);
     return `${allocText(s.alloc)}${left ? ` · <b>ยังเหลือ ${left} ชิป (จัดสรรไม่ครบ 12 ชิป)</b>` : ""}${cfgPerspectives ? ` · มุมมองขณะบันทึก: ${PERSP_NAME[s.persp]}` : ""}`;
   }
   function renderSnaps() {
     document.querySelectorAll("[data-snaprec]").forEach((el) => {
       const s = st.snaps[el.dataset.snaprec];
-      el.innerHTML = snapText(s);
+      el.innerHTML = snapText(s, el.dataset.snaprec);
       el.classList.toggle("warn", !!s && TOTAL - sum(s.alloc) > 0);
     });
   }

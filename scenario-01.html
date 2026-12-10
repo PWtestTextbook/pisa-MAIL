@@ -74,6 +74,11 @@
   .video-player__note { color: var(--ink-soft); font-style: italic; margin-top: 10px; }
   .search-engine__bar { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--bubble-border); border-radius: 999px; padding: 10px 16px; margin-top: 16px; }
   .search-engine__bar input { border: none; outline: none; flex: 1; font-family: inherit; font-size: 13.5px; background: transparent; color: var(--ink); }
+  /* QA-17: แถบคำค้นแบบอ่านอย่างเดียว พื้นเทา ขอบเส้นประ เคอร์เซอร์ปกติ และมีป้ายกำกับชัดเจน */
+  .search-engine__bar--readonly { background: #f1efea; border-style: dashed; border-radius: 12px; cursor: default; user-select: text; }
+  .search-engine__query { flex: 1; min-width: 0; font-size: 13.5px; color: var(--ink); line-height: 1.45; }
+  .search-engine__query small { display: block; font-size: 11px; color: var(--ink-soft); }
+  .search-engine__lock { flex-shrink: 0; font-size: 11px; font-weight: 600; color: var(--ink-soft); background: #e4e1d9; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
   .search-engine__hint { font-size: 12px; color: var(--ink-soft); margin: 10px 2px 14px; }
   .result-card { background: #fff; border: 1px solid var(--bubble-border); border-left: 3px solid var(--teal-mid); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .result-card__source { font-size: 11.5px; color: var(--teal-mid); font-weight: 600; margin-bottom: 4px; }
@@ -111,7 +116,7 @@
   .result__item { background: #fff; border: 1px solid var(--bubble-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .result__item-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--teal-deep); color: var(--teal-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--teal-deep); color: var(--teal-deep); }
 
   /* ---- ข้ออัตนัย: รอการตรวจคะแนน ---- */
   .pending-badge { display:inline-block; background:#fff4d6; color:#8a5a00; border:1px solid #f0d58a;
@@ -187,10 +192,9 @@
         <button class="video-card" id="openVideoBtn" type="button">
           <div class="video-card__thumb" style="background:linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,.05) 55%), url('videos/scenario-01-poster.jpg'); background-size:cover; background-position:center top;">
             <span class="video-card__play">▶</span>
-            <span class="video-card__badge">ข่าวภาษาอังกฤษ · สถานีโทรทัศน์สาธารณะ</span>
           </div>
           <div class="video-card__caption">
-            "CRYSTALLUM AI" แพลตฟอร์มลงทุนใหม่ รับประกันกำไรคืน 5 เท่า — สัมภาษณ์นักธุรกิจชื่อดัง
+            "CRYSTALLUM AI" แพลตฟอร์มลงทุนใหม่ รับประกันกำไรคืน 5 เท่า — สัมภาษณ์นักธุรกิจชื่อดัง 2 คน
           </div>
         </button>
         <div class="msg__meta">จากเพจ "ข่าวเศรษฐกิจรายวัน" · 👍 1,247</div>
@@ -234,15 +238,20 @@
   <div class="modal" id="searchModal" hidden>
     <div class="modal__sheet">
       <button class="modal__close" data-close="searchModal" type="button">✕</button>
-      <div class="search-engine__bar">
-        <span>🔍</span>
-        <input type="text" value="ผู้ประกาศข่าวหญิง CRYSTALLUM AI investment clip" readonly />
+      <!-- QA-17: แสดงคำค้นเป็นแถบข้อความอ้างอิงแบบอ่านอย่างเดียว (ไม่ใช่ช่องกรอก) -->
+      <div class="search-engine__bar search-engine__bar--readonly" role="note" aria-label="คำค้นที่ต้นข้าวใช้ค้นหา (อ่านอย่างเดียว)">
+        <span aria-hidden="true">🔍</span>
+        <span class="search-engine__query">
+          <small>คำค้นที่ต้นข้าวใช้</small>
+          ผู้ประกาศข่าวหญิง CRYSTALLUM AI investment clip
+        </span>
+        <span class="search-engine__lock">🔒 อ่านอย่างเดียว</span>
       </div>
       <p class="search-engine__hint">ผลการค้นหา 4 รายการ ที่ต้นข้าวพบระหว่างตรวจสอบ</p>
 
       <div class="result-card">
-        <div class="result-card__source">🎬 NNTV World Archive</div>
-        <div class="result-card__title">ภาพเคลื่อนไหวชุดเดียวกันนี้มาจากรายงานข่าวของสถานี NNTV  World เมื่อวันที่ 28 กุมภาพันธ์ 2556</div>
+        <div class="result-card__source">🎬 NHK World Archive</div>
+        <div class="result-card__title">ภาพเคลื่อนไหวชุดเดียวกันนี้มาจากรายงานข่าวของสถานี NHK World เมื่อวันที่ 28 กุมภาพันธ์ 2556</div>
         <div class="result-card__desc">เป็นข่าวเรื่องการสร้างที่อยู่อาศัยช่วยผู้ประสบภัยน้ำท่วม ไม่มีเนื้อหาเรื่องการลงทุนเลย</div>
       </div>
       <div class="result-card">
@@ -303,9 +312,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 
@@ -341,7 +348,7 @@
 
   // ---------- ข้อ 1 ----------
   const Q1_STATEMENTS = [
-    "ภาพเคลื่อนไหวชุดเดียวกันนี้มาจากรายงานข่าวของ NNTV World ปี 2556 ที่เป็นข่าวเรื่องที่อยู่อาศัยผู้ประสบภัยน้ำท่วม",
+    "ภาพเคลื่อนไหวชุดเดียวกันนี้มาจากรายงานข่าวของ NHK World ปี 2556 ที่เป็นข่าวเรื่องที่อยู่อาศัยผู้ประสบภัยน้ำท่วม",
     "ผู้ประกาศข่าวในคลิปยืนยันเองว่าไม่เคยทำงานให้สถานีที่ปรากฏโลโก้ในคลิป",
     "ศูนย์ตรวจสอบข้อเท็จจริงของสถานีที่ถูกแอบอ้างเผยแพร่รายงานยืนยันว่าคลิปเป็นของปลอม",
     "เครื่องมือตรวจจับสื่อสังเคราะห์ระบุความเป็นไปได้ร้อยละ 72.3 ว่าคลิปสร้างด้วย AI",

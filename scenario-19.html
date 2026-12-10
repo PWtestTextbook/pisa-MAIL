@@ -145,7 +145,7 @@
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.6; }
   .checks { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12.5px; line-height: 1.7; }
   .checks .yes { color: var(--ok); } .checks .no { color: var(--danger); }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
   :focus-visible { outline: 3px solid #2d7dd2; outline-offset: 2px; }
 
   .tool { max-width: 1120px; margin: 32px auto 0; background: #fff; border: 1px solid var(--bubble-border); border-radius: var(--radius); padding: 18px; }
@@ -253,6 +253,9 @@
   body.answers-locked .plan-wrap button { cursor:default; }
   body.answers-locked select:disabled, body.answers-locked input:disabled { color:#1c1a17; opacity:1; }
   body.answers-locked textarea[readonly], body.answers-locked textarea[readonly]:focus { cursor:default; outline:none; box-shadow:none; }
+  /* QA-16: การตัดบรรทัดภาษาไทย ไม่ใช้ break-all และกันวลีที่เบราว์เซอร์ตัดผิดไว้ด้วย .nobr */
+  body { word-break: normal; overflow-wrap: break-word; line-break: auto; }
+  .nobr { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -277,7 +280,7 @@
         <div class="chat-day"><span>วันนี้</span></div>
         <div class="msg">
           <div class="msg__avatar" data-avatar="suda"></div>
-          <div class="msg__col"><div class="msg__name">ครูสุดา</div><div class="msg__bubble">รายงานประวัติศาสตร์ท้องถิ่น ส่งสัปดาห์หน้านะคะ ให้เลือกตลาดเก่าในจังหวัดของตัวเอง</div></div>
+          <div class="msg__col"><div class="msg__name">ครูสุดา</div><div class="msg__bubble">รายงานประวัติศาสตร์ท้องถิ่น ส่ง<span class="nobr">สัปดาห์หน้านะคะ</span> ให้เลือกตลาดเก่าในจังหวัดของตัวเอง</div></div>
         </div>
         <div class="msg msg--me">
           <div class="msg__avatar" data-avatar="praew"></div>
@@ -289,7 +292,7 @@
         </div>
         <div class="msg msg--me">
           <div class="msg__avatar" data-avatar="praew"></div>
-          <div class="msg__col"><div class="msg__bubble">ถ่ายป้ายมาแล้วค่ะ ก่อนเขียนรายงานหนูจะลองถามเอไอสามตัวพร้อมกันแล้วเทียบกับป้ายนะคะ</div><div class="msg__time">16:13</div></div>
+          <div class="msg__col"><div class="msg__bubble">ถ่ายป้ายมาแล้วค่ะ ก่อนเขียนรายงานหนูจะลองถามเอไอสามตัวพร้อมกันแล้วเทียบกับ<span class="nobr">ป้ายนะคะ</span></div><div class="msg__time">16:13</div></div>
         </div>
       </div>
     </div>
@@ -303,7 +306,7 @@
     <div class="tool__head">
       <div>
         <h2>ห้องแชทผู้ช่วย AI สามตัว</h2>
-        <p>พิมพ์หรือแก้คำถาม แล้วกดปุ่มถามเพื่อให้ผู้ช่วย ก ข ค ตอบพร้อมกัน จากนั้นคลิกประโยคในคำตอบเพื่อติดป้าย “ตรวจสอบได้” “ตรวจสอบไม่ได้” หรือ “ขัดแย้งกับคำตอบอื่น” โดยเทียบกับป้ายข้อมูลของศูนย์การเรียนรู้ชุมชนด้านล่าง คลิกป้ายเดิมซ้ำเพื่อถอดป้าย หรือเลือกป้ายใหม่เพื่อเปลี่ยน</p>
+        <p>พิมพ์หรือแก้คำถาม แล้วกดปุ่มถามเพื่อให้ผู้ช่วย ก ข ค ตอบพร้อมกัน จากนั้นคลิกประโยคในคำตอบเพื่อติดป้าย “ตรวจสอบได้” “ตรวจสอบไม่ได้” หรือ “ขัดแย้งกับคำตอบอื่น” โดยเทียบกับป้ายข้อมูลของศูนย์การเรียนรู้ชุมชนที่อยู่เหนือช่องพิมพ์คำถาม คลิกป้ายเดิมซ้ำเพื่อถอดป้าย หรือเลือกป้ายใหม่เพื่อเปลี่ยน</p>
       </div>
       <button class="btn btn--ghost" id="resetBtn" type="button">เริ่มใหม่</button>
     </div>
@@ -314,7 +317,7 @@
     <div class="askbox">
       <label for="askText">คำถามถึงผู้ช่วยทั้งสาม</label>
       <textarea id="askText" rows="2"></textarea>
-      <div><button class="btn btn--primary" id="askBtn" type="button">ถามตัวช่วย</button></div>
+      <div><button class="btn btn--primary" id="askBtn" type="button">ถามผู้ช่วยทั้งสามตัว</button></div>
       <div class="asknote" id="askNote">ต้นแบบนี้ใช้คำตอบที่เตรียมไว้ล่วงหน้า ผู้ช่วยทั้งสามจึงตอบชุดเดิมเสมอ แม้คุณจะแก้คำถามแล้ว</div>
     </div>
     <div id="cols" class="cols" hidden></div>
@@ -371,9 +374,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 

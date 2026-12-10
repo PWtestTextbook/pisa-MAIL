@@ -101,7 +101,7 @@
   .result__item { background: #fff; border: 1px solid var(--bubble-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .result__item-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
 
   /* ---- ข้ออัตนัย: รอการตรวจคะแนน ---- */
   .pending-badge { display:inline-block; background:#fff4d6; color:#8a5a00; border:1px solid #f0d58a;
@@ -153,7 +153,7 @@
     <a class="chat-header__back" href="index.html">‹</a>
     <div class="chat-header__title">
       <span class="chat-header__name">ม.3/2 สามัคคีวิทยา</span>
-      <span class="chat-header__count">2 สมาชิก (ส่งต่อมาจากห้องอื่น)</span>
+      <span class="chat-header__count">38 สมาชิก (ส่งต่อมาจากห้องอื่น)</span>
     </div>
   </header>
 
@@ -239,7 +239,7 @@
     </div>
 
     <div class="quiz__card">
-      <h2>ข้อมูลต่อไปนี้ควรเผยแพร่หรือไม่ควรเผยแพร่ในโพสต์ชี้แจง?</h2>
+      <h2>ข้อ 1 — ข้อมูลต่อไปนี้ควรเผยแพร่หรือไม่ควรเผยแพร่ในโพสต์ชี้แจง?</h2>
       <p class="quiz__desc">พิจารณาแต่ละรายการว่าทีมข่าวควรนำไปเผยแพร่ในโพสต์ชี้แจงต่อสาธารณะหรือไม่</p>
       <table class="q-match-table">
         <tr><th style="width:55%">รายการที่พิจารณา</th><th>ควรเผยแพร่</th><th>ไม่ควรเผยแพร่</th></tr>
@@ -262,9 +262,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 
@@ -357,7 +355,7 @@
     if (q1State.includes(null)) { statusEl.textContent = "กรุณาตอบให้ครบทั้ง 5 ข้อ"; return; }
 
     submitBtn.disabled = true;
-    statusEl.textContent = "กำลังตรวจคะแนน...";
+    statusEl.textContent = "กำลังบันทึกคำตอบ...";
 
     const q1Result = gradeQ1();
     const total_score = q1Result.score;
@@ -374,7 +372,7 @@
       objective_max: MAX_SCORE,
       essay_max: 0,
       rubric: [
-        { q: "q1", label: "การตัดสินใจเผยแพร่ข้อมูลอย่างมีความรับผิดชอบ", score: q1Result.score, max: 2 },
+        { q: "q1", label: "ข้อ 1 — การตัดสินใจเผยแพร่ข้อมูลอย่างมีความรับผิดชอบ", score: q1Result.score, max: 2 },
       ],
       details: {
         q1: q1Result,
@@ -436,7 +434,7 @@
     document.getElementById("behaviorRows").innerHTML = renderBehaviorHtml(data.behavior || {});
     document.getElementById("resultBreakdown").innerHTML = `
       <div class="result__item">
-        <div class="result__item-head"><span>การตัดสินใจเผยแพร่ข้อมูลอย่างมีความรับผิดชอบ</span><span>${data.q1.score} / 2</span></div>
+        <div class="result__item-head"><span>ข้อ 1 — การตัดสินใจเผยแพร่ข้อมูลอย่างมีความรับผิดชอบ</span><span>${data.q1.score} / 2</span></div>
         <div class="result__item-reason">ตอบถูก ${data.q1.correctCount} จาก 5 ข้อ</div>
       </div>`;
     resultSection.scrollIntoView({ behavior: "smooth" });
@@ -533,7 +531,7 @@
 .gd-k.y{background:#dcf5e4;color:#14673a}.gd-k.n{background:#fde3e3;color:#9b2222}
 </style><script>
 (function(){
-  var RUB=["<p>คำตอบ 1-ควรเผยแพร่, 2-ไม่ควรเผยแพร่, 3-ควรเผยแพร่, 4-ไม่ควรเผยแพร่, 5-ควรเผยแพร่<\/p><div class='gd-h gd-full'>คะแนนเต็ม<\/div><p>ตอบถูกครบ 5 ข้อ<\/p><div class='gd-h gd-part'>ได้คะแนนบางส่วน<\/div><p>ตอบถูก 3-4 แถว<\/p><div class='gd-h gd-zero'>ไม่ได้คะแนน<\/div><p>ตอบถูก 0-2 แถว<\/p>"];
+  var RUB=["<p>คำตอบ 1-ควรเผยแพร่, 2-ไม่ควรเผยแพร่, 3-ควรเผยแพร่, 4-ไม่ควรเผยแพร่, 5-ควรเผยแพร่<\/p><div class='gd-h gd-full'>คะแนนเต็ม<\/div><p>ตอบถูกครบ 5 ข้อ<\/p><div class='gd-h gd-part'>ได้คะแนนบางส่วน<\/div><p>ตอบถูก 3-4 ข้อ<\/p><div class='gd-h gd-zero'>ไม่ได้คะแนน<\/div><p>ตอบถูก 0-2 ข้อ<\/p>"];
   function add(){
     var box=document.getElementById("resultBreakdown"); if(!box) return;
     var items=box.querySelectorAll(".result__item");

@@ -23,7 +23,8 @@
 
   .device-frame { width: 390px; max-width: 100%; margin: 0 auto; padding: 12px 12px 18px; background: #141414; border-radius: 38px; box-shadow: 0 24px 50px rgba(0,0,0,.35); position: relative; }
   .device-frame__notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 120px; height: 20px; background: #141414; border-radius: 0 0 14px 14px; z-index: 6; }
-  .device-screen { background: var(--paper); border-radius: 26px; overflow-y: auto; height: min(640px, 72vh); position: relative; -webkit-overflow-scrolling: touch; }
+  /* QA-13: ให้หน้าจอขยายความสูงตามเนื้อหา ไม่ตัดข้อความ/ปุ่มบรรทัดล่าง */
+  .device-screen { background: var(--paper); border-radius: 26px; overflow: hidden; height: auto; min-height: min(640px, 72vh); position: relative; }
   .content-wide { width: 100%; max-width: 760px; margin: 28px auto 0; }
   @media (min-width: 640px) { .quiz, .result { padding-left: 32px; padding-right: 32px; } }
 
@@ -42,7 +43,8 @@
 
   .app-actions { padding: 14px 16px; }
   .app-actions button { display: block; width: 100%; background: #2d7dd2; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 13.5px; font-weight: 700; font-family: inherit; margin-bottom: 8px; }
-  .app-actions a { display: block; text-align: center; font-size: 12px; color: #999; }
+  .app-actions .app-actions__link { display: block; width: auto; margin: 0 auto; background: none; border: none; padding: 4px 8px; text-align: center; font-size: 12px; font-weight: 400; color: #999; text-decoration: underline; cursor: pointer; }
+  .app-actions__note { margin: 10px 0 0; padding: 9px 11px; border-radius: 8px; background: #fff7e0; border: 1px solid #f0d58a; color: #6b4e00; font-size: 11.5px; line-height: 1.55; text-align: left; }
 
   /* การแคปเจอร์แชทไลน์ของแก้มป่อง */
   .line-capture { max-width: 340px; margin: 0 auto 20px; background: #9bbf8f; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
@@ -95,7 +97,7 @@
   .result__item { background: #fff; border: 1px solid var(--bubble-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
   .result__item-head { display: flex; justify-content: space-between; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
   .result__item-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
 
   /* ---- ข้ออัตนัย: รอการตรวจคะแนน ---- */
   .pending-badge { display:inline-block; background:#fff4d6; color:#8a5a00; border:1px solid #f0d58a;
@@ -126,6 +128,9 @@
   body.answers-locked .plan-wrap button { cursor:default; }
   body.answers-locked select:disabled, body.answers-locked input:disabled { color:#1c1a17; opacity:1; }
   body.answers-locked textarea[readonly], body.answers-locked textarea[readonly]:focus { cursor:default; outline:none; box-shadow:none; }
+  /* QA-16: การตัดบรรทัดภาษาไทย ไม่ใช้ break-all และกันวลีที่เบราว์เซอร์ตัดผิดไว้ด้วย .nobr */
+  body { word-break: normal; overflow-wrap: break-word; line-break: auto; }
+  .nobr { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -154,15 +159,17 @@
 
     <div id="privacyList"></div>
 
+    <!-- QA-19: ปุ่มจำลองตอบสนองด้วยข้อความแจ้ง (ไม่ใช้ href="#") -->
     <div class="app-actions">
-      <button type="button">ยอมรับทั้งหมดและเริ่มใช้งาน</button>
-      <a href="#" onclick="return false;">ปรับแต่งเอง</a>
+      <button type="button" id="acceptAllBtn">ยอมรับทั้งหมดและเริ่มใช้งาน</button>
+      <button type="button" class="app-actions__link" id="customizeBtn">ปรับแต่งเอง</button>
+      <p class="app-actions__note" id="appActionNote" role="status" aria-live="polite" hidden></p>
     </div>
 
   </div>
  </div>
 
-  <div class="scenario-intro">
+  <div class="scenario-intro" id="storyNext">
     <p>สองวันต่อมา</p>
   </div>
 
@@ -193,12 +200,12 @@
       <div class="ai-exchange">
         <span class="ai-badge">สถานะ: ใช้ฝึกโมเดล</span>
         <div class="ai-msg ai-msg--user">ช่วงนี้พ่อกับแม่แยกกันอยู่ เครียดมากจนอ่านหนังสือไม่ค่อยเข้า</div>
-        <div class="ai-msg ai-msg--ai">เข้าใจว่าช่วงนี้คงเครียดมากเลยนะ ลองแบ่งเวลาอ่านหนังสือเป็นช่วงสั้นๆ ครั้งละ 25 นาทีแล้วพัก 5 นาที จะช่วยให้มีสมาธิง่ายขึ้น ระหว่างพักลองหายใจเข้าลึกๆ สัก 3-4 ครั้งดูนะ ถ้ารู้สึกหนักใจมากๆ ลองคุยกับคุณครูแนะแนวหรือคนที่ไว้ใจก็ได้นะ เป็นกำลังใจให้นะ 💪</div>
+        <div class="ai-msg ai-msg--ai">เข้าใจว่าช่วงนี้คงเครียดมากเลยนะ ลองแบ่งเวลาอ่านหนังสือเป็นช่วงสั้นๆ ครั้งละ 25 นาทีแล้วพัก 5 นาที จะช่วยให้มีสมาธิง่ายขึ้น ระหว่างพักลองหายใจเข้าลึกๆ สัก 3-4 ครั้งดูนะ ถ้า<span class="nobr">รู้สึก</span>หนักใจมากๆ ลองคุยกับคุณครูแนะแนวหรือคนที่ไว้ใจก็ได้นะ เป็นกำลังใจให้นะ 💪</div>
       </div>
 
       <div class="ai-exchange">
         <span class="ai-badge">สถานะ: ใช้ฝึกโมเดล</span>
-        <div class="ai-msg ai-msg--user">เพื่อนฉันชื่อปู เป็นโรคซึมเศร้า อยากรู้ว่าควรช่วยเขายังไงตอนสอบ</div>
+        <div class="ai-msg ai-msg--user">เพื่อนฉันชื่อปู เป็นโรคซึมเศร้า <span class="nobr">อยากรู้ว่า</span>ควรช่วยเขายังไงตอนสอบ</div>
         <div class="ai-msg ai-msg--ai">การเป็นเพื่อนที่รับฟังโดยไม่ตัดสินช่วยได้มากเลยนะ ลองชวนเขาพักผ่อนและกินอาหารให้ตรงเวลาในช่วงสอบ ไม่กดดันเรื่องคะแนนมากเกินไป และถ้าเขาดูเครียดหรือไม่ไหว อาจชวนไปพบครูแนะแนวหรือนักจิตวิทยาประจำโรงเรียนด้วยกันก็ได้นะ</div>
       </div>
 
@@ -242,9 +249,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 
@@ -303,6 +308,17 @@
     });
   }
   renderPrivacyList();
+
+  // QA-19: ปุ่มในหน้าจอจำลองตอบสนองสั้นๆ (ไม่เปลี่ยนสถานะสวิตช์ เพื่อให้นักเรียนยังเห็นค่าเริ่มต้นของแต่ละตัวเลือก)
+  const appActionNote = document.getElementById("appActionNote");
+  function showAppNote(msg) { appActionNote.textContent = msg; appActionNote.hidden = false; }
+  document.getElementById("acceptAllBtn").addEventListener("click", () => {
+    showAppNote("ℹ️ นี่คือหน้าจอจำลอง ในเรื่องนี้เนยกดปุ่มนี้โดยไม่ได้อ่านรายละเอียด กำลังเลื่อนไปยังเหตุการณ์ถัดไป…");
+    setTimeout(() => document.getElementById("storyNext").scrollIntoView({ behavior: "smooth", block: "start" }), 900);
+  });
+  document.getElementById("customizeBtn").addEventListener("click", () => {
+    showAppNote("ℹ️ นี่คือหน้าจอจำลอง ลองแตะสวิตช์ของแต่ละรายการด้านบนเพื่อดูและปรับค่าได้เลย");
+  });
 
   // ---------- ข้อ 1: ปรนัย ----------
   const Q1_OPTIONS = [

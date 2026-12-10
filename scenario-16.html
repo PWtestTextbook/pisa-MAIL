@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>สถานการณ์ที่ 16: ภาพตลาดน้ำท่วมในกลุ่มไลน์</title>
+<title>สถานการณ์ที่ 16: ข้อความเตือนภัยในกลุ่มไลน์พร้อมภาพตารางผลตรวจ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
@@ -116,7 +116,7 @@
   .checks { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12.5px; line-height: 1.7; }
   .checks .yes { color: var(--ok); } .checks .no { color: var(--danger); }
   .answer-img svg { display: block; width: 100%; height: auto; border-radius: 8px; margin-top: 10px; }
-  .back-btn { display: block; width: 100%; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
+  .back-btn { display: block; width: 100%; text-align: center; text-decoration: none; margin-top: 16px; background: transparent; border: 1px solid var(--th-deep); color: var(--th-deep); }
   :focus-visible { outline: 3px solid #2d7dd2; outline-offset: 2px; }
 
   /* ---- ข้ออัตนัย: รอการตรวจคะแนน ---- */
@@ -245,7 +245,7 @@
   <div class="content-wide">
   <section class="quiz" id="quizSection">
     <div class="quiz__intro">
-      <h1>สถานการณ์ที่ 16: ภาพตลาดน้ำท่วมในกลุ่มไลน์</h1>
+      <h1>สถานการณ์ที่ 16: ข้อความเตือนภัยในกลุ่มไลน์พร้อมภาพตารางผลตรวจ</h1>
       <p>ใช้เครื่องมือตรวจภาพด้านบนเพื่อตอบข้อ 1 แล้วตอบข้อ 2 จากสถานการณ์ของเกด</p>
     </div>
 
@@ -276,9 +276,7 @@
     </div>
     <button class="btn review-btn" id="reviewBtn" type="button">🔍 ย้อนดูคำตอบของฉัน</button>
     <span class="review-btn__hint">ดูสิ่งที่คุณเลือกและเขียนไว้ได้อย่างเดียว แก้ไขไม่ได้</span>
-    <a href="index.html" style="text-decoration:none;">
-      <button class="btn back-btn" type="button">‹ กลับไปหน้าหลัก</button>
-    </a>
+    <a class="btn back-btn" href="index.html">‹ กลับไปหน้าหลัก</a>
   </section>
   </div>
 
@@ -290,7 +288,7 @@
   // ===================================================================
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby1GO0dYfAEUTfhnmL8uynk3-1GfYRXeMx7Wc1n89rJAPH3H5uAcpBB9Giv8g0V0ZJ5/exec";
   const SCENARIO_ID = "scenario-16";
-  const SCENARIO_NAME = "ภาพตลาดน้ำท่วมในกลุ่มไลน์";
+  const SCENARIO_NAME = "ข้อความเตือนภัยในกลุ่มไลน์พร้อมภาพตารางผลตรวจ";
   const MAX_SCORE = 5; // q1(3) + q2(2)
   const ESSAY_MAX = 2;            // คะแนนเต็มข้ออัตนัย (ระบบไม่ตรวจ ครูตรวจใน Google Sheet)
   const OBJECTIVE_MAX = MAX_SCORE - ESSAY_MAX;
